@@ -1,13 +1,16 @@
 import random
+from numpy import random
+import math
 
 class Team():
-    def __init__(self, name , pot , country, players=0, opponents=None , pots_count=None ,  points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0):
+    def __init__(self, name , pot , country, players=0, opponents=None , pots_count=None , power=None, points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0):
         self.name = name
         self.pot = pot
         self.country = country
         self.players = players
         self.opponents = []
         self.pots_count = {1:0 , 2:0 , 3:0 , 4:0}
+        self.power = power
         self.points = points
         self.games = games
         self.wins = wins
@@ -83,7 +86,7 @@ BayernMunich = Team("Bayern Munich", 1, "Germany", BayernMunich_players)
 VfBStuttgart = Team("VfB Stuttgart", 4, "Germany", VfBStuttgart_players)
 InterMilan = Team("Inter Milan", 1, "Italy", InterMilan_players)
 LASK = Team("LASK", 4, "Austria", LASK_players)
-MAnUnited = Team("Manchester United", 2, "England", ManUnited_players)
+ManUnited = Team("Manchester United", 2, "England", ManUnited_players)
 Galatasaray = Team("Galatasaray", 3, "Turkey", Galatasaray_players)
 Fenerbahce = Team("Fenerbahçe", 3, "Turkey", Fenerbahce_players)
 ASRoma = Team("AS Roma", 2, "Italy", ASRoma_players)
@@ -107,7 +110,7 @@ SlovanBratislava = Team("Slovan Bratislava" , 4 , "Slovakia" , SlovanBratislava_
 all_teams = [
     Arsenal, PSG, RealMadrid, Como, Barcelona, AstonVila, ManCity, Liverpool,
     ClubBrugge, SportingCP, RealBetis, BorussiaDortmund, BayernMunich, VfBStuttgart,
-    InterMilan, LASK, MAnUnited, Galatasaray, Fenerbahce, ASRoma, Shakhtar,
+    InterMilan, LASK, ManUnited, Galatasaray, Fenerbahce, ASRoma, Shakhtar,
     VikingFK, AtleticoMadrid, PSV, Bodo, Porto, napoli, Villarreal, AEKAthens,
     RBLeipzig, SabahFK, Feyenoord, RCLens, SlaviaPrague, Lille, SlovanBratislava
 ]
@@ -154,7 +157,39 @@ def draw_teams():
                 break
         if not stuck:
             break
-draw_teams()
-for team in all_teams:
-    opponents_names = [f"{opp.name}({ha})" for opp,ha in team.opponents]
-    print(f"{team.name} Playing: {', '.join(opponents_names)}")
+#draw_teams()
+#for team in all_teams:
+   # opponents_names = [f"{opp.name}({ha})" for opp,ha in team.opponents]
+   # print(f"{team.name} Playing: {', '.join(opponents_names)}")
+
+def simulate_game(home_team, away_team):
+    if home_team.pot == 1:
+        home_team.power = 4
+    if home_team.pot == 2:
+        home_team.power = 3
+    if home_team.pot == 3:
+        home_team.power = 2
+    if home_team.pot == 1:
+        home_team.power = 4
+    if away_team.pot == 1:
+        away_team.power = 4
+    if away_team.pot == 2:
+        away_team.power = 3
+    if away_team.pot == 3:
+        away_team.power = 2
+    if away_team.pot == 1:
+        away_team.power = 4
+
+
+    peak = home_team.power - away_team.power + 0.5
+    a_peak = away_team.power - home_team.power
+    home_team_goals = random.normal(loc=peak , scale=2)
+    away_team_goals = random.normal(loc=a_peak, scale=2)
+    home_floor = math.floor(home_team_goals)
+    away_floor = math.floor(away_team_goals)
+    if away_floor < 0:
+        away_floor = 0
+    if home_floor < 0:
+        home_floor = 0
+    print(f"The score is {home_floor} to Arsenal, {away_floor} to Real Madrid")
+simulate_game(Arsenal , RealMadrid)
