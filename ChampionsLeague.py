@@ -1,16 +1,16 @@
 import random
-from numpy import random
+import numpy as np
 import math
 
 class Team():
-    def __init__(self, name , pot , country, players=0, opponents=None , pots_count=None , power=None, points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0):
+    def __init__(self, name , pot , country,  players=0, rating=0, opponents=None , pots_count=None , points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0):
         self.name = name
         self.pot = pot
         self.country = country
         self.players = players
+        self.rating = rating
         self.opponents = []
         self.pots_count = {1:0 , 2:0 , 3:0 , 4:0}
-        self.power = power
         self.points = points
         self.games = games
         self.wins = wins
@@ -70,42 +70,49 @@ SlaviaPrague_players = players('Jakub Markovic' , 'Stepan Chaloupek' , 'David Mo
 Lille_players = players('Berke Özer' , 'Alexsandro' , 'Nabil Bentaleb' , 'Olivier Giroud' , 'Benjamin André')
 SlovanBratislava_players = players('Dominik Takáč' , 'Kenan Bajric' , 'Rahim Ibrahim' , 'Suleiman Camara' , 'Andraž Šporar')
 
-Arsenal = Team("Arsenal", 1, "England", Arsenal_players)
-PSG = Team("Paris Saint Germain", 1, "France", PSG_players)
-RealMadrid = Team("Real Madrid ", 1, "Spain", RealMadrid_players)
-Como = Team("Como", 4, "Italy", Como_players)
-Barcelona = Team("Barcelona", 1, "Spain", Barcelona_players)
-AstonVila = Team("Aston Vila", 2, "England", AstonVila_players)
-ManCity = Team("Manchester City", 1, "England", ManCity_players)
-Liverpool = Team("Liverpool", 1, "England", Liverpool_players)
-ClubBrugge = Team("Club Brugge", 2, "Belgium", ClubBrugge_players)
-SportingCP = Team("Sporting CP", 2, "Portugal", SportingCP_players)
-RealBetis = Team("Real Betis", 2, "Spain", RealBetis_players)
-BorussiaDortmund = Team("Borussia Dortmund", 2, "Germany", BorussiaDortmund_players)
-BayernMunich = Team("Bayern Munich", 1, "Germany", BayernMunich_players)
-VfBStuttgart = Team("VfB Stuttgart", 4, "Germany", VfBStuttgart_players)
-InterMilan = Team("Inter Milan", 1, "Italy", InterMilan_players)
-LASK = Team("LASK", 4, "Austria", LASK_players)
-ManUnited = Team("Manchester United", 2, "England", ManUnited_players)
-Galatasaray = Team("Galatasaray", 3, "Turkey", Galatasaray_players)
-Fenerbahce = Team("Fenerbahçe", 3, "Turkey", Fenerbahce_players)
-ASRoma = Team("AS Roma", 2, "Italy", ASRoma_players)
-Shakhtar = Team("Shakhtar Donetsk", 3, "Ukraine", Shakhtar_players)
-VikingFK = Team("Viking FK", 4, "Norway", VikingFK_players)
-AtleticoMadrid = Team("Atlético de Madrid", 1, "Spain", AtleticoMadrid_players)
-PSV = Team("PSV Eindhoven", 2, "Netherlands", PSV_players)
-Bodo = Team("Bodø/Glimt", 3, "Norway", Bodo_players)
-Porto = Team("Porto", 2, "Portugal", Porto_players)
-napoli = Team("SSC Napoli", 3, "Italy", Napoli_players)
-Villarreal = Team("Villarreal", 3, "Spain", Villarreal_players)
-AEKAthens = Team("AEK Athens", 4, "Greece", AEKAthens_players)
-RBLeipzig = Team("RB Leipzig", 3, "Germany", RBLeipzig_players)
-SabahFK = Team("Sabah FK" , 4 , "Azerbaijan" , SabahFK_Players)
-Feyenoord = Team("Feyenoord Rotterdam" , 3 , "Netherlands", Feyenoord_players)
-RCLens = Team("RC Lens" , 4 , "France", RCLens_players)
-SlaviaPrague = Team("SK Slavia Prague" , 4 , "Czechia" , SlaviaPrague_players)
-Lille = Team("LOSC Lille" , 3, "France", Lille_players)
-SlovanBratislava = Team("Slovan Bratislava" , 4 , "Slovakia" , SlovanBratislava_players)
+# Pot 1
+RealMadrid = Team("Real Madrid ", 1, "Spain", RealMadrid_players, 95)
+ManCity = Team("Manchester City", 1, "England", ManCity_players, 94)
+BayernMunich = Team("Bayern Munich", 1, "Germany", BayernMunich_players, 93)
+Arsenal = Team("Arsenal", 1, "England", Arsenal_players, 92)
+Liverpool = Team("Liverpool", 1, "England", Liverpool_players, 92)
+Barcelona = Team("Barcelona", 1, "Spain", Barcelona_players, 91)
+PSG = Team("Paris Saint Germain", 1, "France", PSG_players, 90)
+InterMilan = Team("Inter Milan", 1, "Italy", InterMilan_players, 90)
+AtleticoMadrid = Team("Atlético de Madrid", 1, "Spain", AtleticoMadrid_players, 88)
+
+# Pot 2 (81 - 87)
+BorussiaDortmund = Team("Borussia Dortmund", 2, "Germany", BorussiaDortmund_players, 86)
+ManUnited = Team("Manchester United", 2, "England", ManUnited_players, 85)
+AstonVila = Team("Aston Vila", 2, "England", AstonVila_players, 84)
+ASRoma = Team("AS Roma", 2, "Italy", ASRoma_players, 84)
+SportingCP = Team("Sporting CP", 2, "Portugal", SportingCP_players, 84)
+Porto = Team("Porto", 2, "Portugal", Porto_players, 83)
+PSV = Team("PSV Eindhoven", 2, "Netherlands", PSV_players, 83)
+RealBetis = Team("Real Betis", 2, "Spain", RealBetis_players, 82)
+ClubBrugge = Team("Club Brugge", 2, "Belgium", ClubBrugge_players, 81)
+
+# Pot 3
+napoli = Team("SSC Napoli", 3, "Italy", Napoli_players, 84)
+RBLeipzig = Team("RB Leipzig", 3, "Germany", RBLeipzig_players, 83)
+Villarreal = Team("Villarreal", 3, "Spain", Villarreal_players, 82)
+Galatasaray = Team("Galatasaray", 3, "Turkey", Galatasaray_players, 81)
+Fenerbahce = Team("Fenerbahçe", 3, "Turkey", Fenerbahce_players, 81)
+Lille = Team("LOSC Lille", 3, "France", Lille_players, 80)
+Feyenoord = Team("Feyenoord Rotterdam", 3, "Netherlands", Feyenoord_players, 80)
+Shakhtar = Team("Shakhtar Donetsk", 3, "Ukraine", Shakhtar_players, 78)
+Bodo = Team("Bodø/Glimt", 3, "Norway", Bodo_players, 77)
+
+# Pot 4
+VfBStuttgart = Team("VfB Stuttgart", 4, "Germany", VfBStuttgart_players, 80)
+RCLens = Team("RC Lens", 4, "France", RCLens_players, 78)
+Como = Team("Como", 4, "Italy", Como_players, 76)
+SlaviaPrague = Team("SK Slavia Prague", 4, "Czechia", SlaviaPrague_players,76)
+AEKAthens = Team("AEK Athens", 4, "Greece", AEKAthens_players, 75)
+LASK = Team("LASK", 4, "Austria", LASK_players, 74)
+SlovanBratislava = Team("Slovan Bratislava", 4, "Slovakia", SlovanBratislava_players, 73)
+VikingFK = Team("Viking FK", 4, "Norway", VikingFK_players, 72)
+SabahFK = Team("Sabah FK", 4, "Azerbaijan", SabahFK_Players, 70)
 
 all_teams = [
     Arsenal, PSG, RealMadrid, Como, Barcelona, AstonVila, ManCity, Liverpool,
@@ -136,7 +143,7 @@ def draw_teams():
                 rival = random.choice(all_teams)
                 HA = random.choice(['home' , 'away'])
                 rival_HA = 'home' if HA == 'away' else 'away'
-                if rival in chosen.opponents:
+                if any(opp == rival for opp, _ in chosen.opponents):
                     continue
                 elif rival == chosen:
                     continue
@@ -157,39 +164,50 @@ def draw_teams():
                 break
         if not stuck:
             break
-#draw_teams()
-#for team in all_teams:
-   # opponents_names = [f"{opp.name}({ha})" for opp,ha in team.opponents]
-   # print(f"{team.name} Playing: {', '.join(opponents_names)}")
+draw_teams()
+for team in all_teams:
+    opponents_names = [f"{opp.name}({ha})" for opp,ha in team.opponents]
+    print(f"{team.name} Playing: {', '.join(opponents_names)}")
 
 def simulate_game(home_team, away_team):
-    if home_team.pot == 1:
-        home_team.power = 4
-    if home_team.pot == 2:
-        home_team.power = 3
-    if home_team.pot == 3:
-        home_team.power = 2
-    if home_team.pot == 1:
-        home_team.power = 4
-    if away_team.pot == 1:
-        away_team.power = 4
-    if away_team.pot == 2:
-        away_team.power = 3
-    if away_team.pot == 3:
-        away_team.power = 2
-    if away_team.pot == 1:
-        away_team.power = 4
 
-
-    peak = home_team.power - away_team.power + 0.5
-    a_peak = away_team.power - home_team.power
-    home_team_goals = random.normal(loc=peak , scale=2)
-    away_team_goals = random.normal(loc=a_peak, scale=2)
+    base_goals = 1.3
+    peak = base_goals + (home_team.rating - away_team.rating )/10 + 0.5
+    a_peak = base_goals + (away_team.rating - home_team.rating )/10
+    home_team_goals = np.random.normal(loc=peak , scale=1)
+    away_team_goals = np.random.normal(loc=a_peak, scale=1)
     home_floor = math.floor(home_team_goals)
     away_floor = math.floor(away_team_goals)
     if away_floor < 0:
         away_floor = 0
     if home_floor < 0:
         home_floor = 0
-    print(f"The score is {home_floor} to Arsenal, {away_floor} to Real Madrid")
-simulate_game(Arsenal , RealMadrid)
+    print(f"The score is {home_floor} to {home_team.name}, {away_floor} to {away_team.name}")
+    home_team.games += 1
+    away_team.games += 1
+    home_team.goals += home_floor
+    away_team.goals += away_floor
+    home_team.goals_up += away_floor
+    away_team.goals_up += home_floor
+    if home_floor > away_floor:
+        home_team.wins += 1
+        away_team.losses += 1
+        home_team.points += 3
+    if away_floor > home_floor:
+        away_team.wins += 1
+        home_team.losses += 1
+        away_team.points += 3
+    if home_floor == away_floor:
+        home_team.draw += 1
+        away_team.draw += 1
+        home_team.points += 1
+        away_team.points += 1
+
+
+
+def simulate_league_phase():
+    for team in all_teams:
+        for opponent, ha in team.opponents:
+            if ha == 'home':
+                simulate_game(team, opponent)
+simulate_league_phase()
