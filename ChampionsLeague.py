@@ -3,7 +3,7 @@ import numpy as np
 import math
 
 class Team():
-    def __init__(self, name , pot , country,  players=0, rating=0, opponents=None , pots_count=None , points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0):
+    def __init__(self, name , pot , country,  players=0, rating=0, opponents=None , pots_count=None , points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0 , goal_difference=0):
         self.name = name
         self.pot = pot
         self.country = country
@@ -18,10 +18,8 @@ class Team():
         self.draw = draw
         self.goals = goals
         self.goals_up = goals_up
+        self.goal_difference = goal_difference
 
-
-    def goal_difference(self):
-        return self.goals - self.goals_up
 
 class players():
     def __init__(self, gk , defe, mid , att , cap):
@@ -189,6 +187,8 @@ def simulate_game(home_team, away_team):
     away_team.goals += away_floor
     home_team.goals_up += away_floor
     away_team.goals_up += home_floor
+    home_team.goal_difference += home_floor - away_floor
+    away_team.goal_difference += away_floor - home_floor
     if home_floor > away_floor:
         home_team.wins += 1
         away_team.losses += 1
@@ -211,3 +211,16 @@ def simulate_league_phase():
             if ha == 'home':
                 simulate_game(team, opponent)
 simulate_league_phase()
+
+def standings():
+    sorted_teams = sorted(all_teams, key=lambda t: (t.points , t.goal_difference , t.goals) , reverse=True)
+    print(f"{'POS':<4} {'TEAM':<20} {'P':<3} {'W':<3} {'D':<3} {'L':<3} {'GF':<3} {'GA':<3} {'GD':<3} {'PTS':<3}")
+    print('-' * 57)
+    for pos , t in enumerate(sorted_teams , start=1):
+        print(f"{pos:<4} {t.name:<20} {t.games:<3} {t.wins:<3} {t.draw:<3} {t.losses:<3} {t.goals:<3} {t.goals_up:<3} {t.goal_difference:<3} {t.points:<3}")
+        if pos == 8:
+            print("-" * 18 + " Top 8: Round of 16 " + "-" * 18)
+        elif pos == 24:
+            print("-" * 15 + " 9-24: Knockout Play-Offs " + "-" * 15)
+    return sorted_teams
+standings()
