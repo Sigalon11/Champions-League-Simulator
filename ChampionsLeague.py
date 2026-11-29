@@ -2,12 +2,12 @@ import random
 import numpy as np
 import math
 
-class Team():
-    def __init__(self, name , pot , country,  players=0, rating=0, opponents=None , pots_count=None , points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0 , goal_difference=0):
+class Team:
+    def __init__(self, name , pot , country,Players=0, rating=0, opponents=None , pots_count=None , points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0 , goal_difference=0 , scorers=None , assisters=None ):
         self.name = name
         self.pot = pot
         self.country = country
-        self.players = players
+        self.Players = Players
         self.rating = rating
         self.opponents = []
         self.pots_count = {1:0 , 2:0 , 3:0 , 4:0}
@@ -19,10 +19,12 @@ class Team():
         self.goals = goals
         self.goals_up = goals_up
         self.goal_difference = goal_difference
+        self.scorers = {Players.gk : 0 , Players.defe : 0 , Players.mid : 0  , Players.att :0 , Players.cap : 0 , 'Own Goal(By Opponent)' : 0}
+        self.assisters = {Players.gk : 0 , Players.defe : 0 , Players.mid : 0  , Players.att :0 , Players.cap : 0 , 'No Assister' : 0}
 
 
-class players():
-    def __init__(self, gk , defe, mid , att , cap):
+class Players:
+    def __init__(self, gk , defe, mid , att , cap ):
         self.gk = gk
         self.defe = defe
         self.mid = mid
@@ -30,86 +32,86 @@ class players():
         self.cap = cap
 
 
-#players to their teams
-Arsenal_players = players('David Raya' , 'William Saliba' , 'Declan Rice' ,'Bukayo Saka' , 'Martin Ødegaard')
-PSG_players = players('Matvey Safonov' , 'Achraf Hakimi' , 'Vitinha' , 'Ousmane Dembélé' , 'Marquinhos')
-RealMadrid_players = players('Thibaut Courtois' , 'Éder Militão' , 'Jude Bellingham' , 'Kylian Mbappé' , 'Federico Valverde')
-Como_players = players( 'Jean Butez' , 'Jacobo Ramón' , 'Nico Paz' , 'Tasos Douvikas' ,  'Lucas Da Cunha')
-Barcelona_players = players( 'Joan García' , 'Pau Cubarsí' , 'Pedri' , 'Lamine Yamal' , 'Raphinha')
-AstonVila_players = players('Zion Suzuki' , 'Victor Lindelöf' , 'Boubacar Kamara' , 'Nicolas Jackson' , 'John McGinn')
-ManCity_players = players('Gianluigi Donnarumma' , 'Joško Gvardiol' , 'Phil Foden' , 'Erling Haaland' , 'Rúben Dias')
-Liverpool_players = players( 'Alisson Becker' , 'Ibrahima Konaté' , 'Florian Wirtz' , 'Alexander Isak' , 'Virgil van Dijk')
-ClubBrugge_players = players('Yann Sommer' , 'Joel Ordóñez' , 'Hugo Vetlesen' , 'Nicolò Tresoldi' , 'Hans Vanaken')
-SportingCP_players = players('Rui Silva' , 'Eduardo Quaresma' , 'Issa Doumbia' , 'Luis Suárez' , 'Gonçalo Inácio')
-RealBetis_players = players('Álvaro Vallés' , 'Natan' , 'Pablo Fornals' , 'Antony' , 'Isco')
-BorussiaDortmund_players = players('Gregor Kobel' , 'Nico Schlotterbeck' , 'Felix Nmecha' , 'Serhou Guirassy' , 'Emre Can')
-BayernMunich_players = players('Manuel Neuer' , 'Dayot Upamecano' , 'Jamal Musiala' , 'Harry Kane' , 'Joshua Kimmich')
-VfBStuttgart_players = players('Dennis Seimen' , 'Finn Jeltsch' , 'Angelo Stiller' , 'Ermedin Demirovic' , 'Deniz Undav' )
-InterMilan_players = players('Josep Martínez' , 'Alessandro Bastoni' , 'Nicolò Barella' , 'Marcus Thuram' ,'Lautaro Martínez')
-LASK_players = players('Lukas Jungwirth' , 'Andrés Andrade' , 'Robert Ljubičić' , 'Samuel Adeniran' , 'Sascha Horvath')
-ManUnited_players = players('Senne Lammens' , 'Lisandro Martínez' , 'Kobbie Mainoo' , 'Bryan Mbeumo' , 'Bruno Fernandes')
-Galatasaray_players = players('Uğurcan Çakır' , 'Davinson Sánchez' , 'Gabriel Sara' , 'Victor Osimhen' , 'Abdülkerim Bardakcı')
-Fenerbahce_players = players('Ederson' , 'Nathan Aké' , "N'Golo Kanté" , 'Mason Greenwood' , 'Mert Hakan Yandaş')
-ASRoma_players = players('Mile Svilar' , 'Evan Ndicka' , 'Manu Koné' , 'Donyell Malen' , 'Bryan Cristante')
-Shakhtar_players = players('Dmytro Riznyk' , 'Valeriy Bondar' , 'Marlon Gomes' , 'Kauã Elias' ,'Mykola Matviyenko')
-VikingFK_players = players('Arild Østbø' , 'Henrik Falchener' , 'Joe Bell' , 'Erik Botheim' , 'Zlatko Tripić')
-AtleticoMadrid_players = players('Jan Oblak' , 'Marc Pubil' , 'Pablo Barrios' , 'Julián Álvarez' , 'koke')
-PSV_players = players('Matěj Kovář' , 'Lutsharel Geertruida' , 'Paul Wanner' , 'Ricardo Pepi' , 'Ivan Perišić')
-Bodo_players = players('Nikita Haikin' , 'Fredrik Bjørkan' , 'Sondre Brunstad Fet' , 'Jens Petter Hauge' , 'Patrick Berg')
-Porto_players = players('Diogo Costa' , 'Jakub Kiwior' , 'Alan Varela' , 'Samu Aghehowa' , 'Jan Bednarek') #Diogo Costa is porto's captain but because he's the goalkeeper Jan bedanrek replaced him as he's a sub captain.
-Napoli_players = players('Vanja Milinković-Savić' , 'Alessandro Buongiorno' , 'Scott McTominay' , 'Rasmus Højlund' , 'Giovanni Di Lorenzo')
-Villarreal_players = players('Luiz Júnior' , 'Renato Veiga' , 'Pape Gueye' , 'Georges Mikautadze' , 'Gerard Moreno')
-AEKAthens_players = players('Thomas Strakosha' , 'Harold Moukoudi' , 'Lovro Majer' , 'Luka Jović' , 'Petros Mantalos')
-RBLeipzig_players = players('Maarten Vandevoordt' , 'Castello Lukeba' , 'Christoph Baumgartner' , 'Antonio Nusa' , 'David Raum')
-SabahFK_Players = players('Stas Pokatilov' , 'Tymoteusz Puchacz' , 'Umarali Rakhmonaliev' ,'Veljko Simic' , 'Rahman Dashdamirov') #Same as Porto, goalkeeper is the main captain so the role moved to Rahman Dashdamirov, the sub captain.
-Feyenoord_players = players('Tjark Ernst' , 'Givairo Read' , 'Oussama Targhalline' , 'Anis Hadj Moussa' , 'Luciano Valente')
-RCLens_players = players('Robin Risser' , 'Samson Baidoo' , 'Yacine Titraoui' , 'Odsonne Édouard' , 'Florian Thauvin')
-SlaviaPrague_players = players('Jakub Markovic' , 'Stepan Chaloupek' , 'David Moses' , 'Danijel Sturm' , 'Lukas Provod')
-Lille_players = players('Berke Özer' , 'Alexsandro' , 'Nabil Bentaleb' , 'Olivier Giroud' , 'Benjamin André')
-SlovanBratislava_players = players('Dominik Takáč' , 'Kenan Bajric' , 'Rahim Ibrahim' , 'Suleiman Camara' , 'Andraž Šporar')
+#Players to their teams
+Arsenal_Players = Players('David Raya' , 'William Saliba' , 'Declan Rice' ,'Bukayo Saka' , 'Martin Ødegaard')
+PSG_Players = Players('Matvey Safonov' , 'Achraf Hakimi' , 'Vitinha' , 'Ousmane Dembélé' , 'Marquinhos')
+RealMadrid_Players = Players('Thibaut Courtois' , 'Éder Militão' , 'Jude Bellingham' , 'Kylian Mbappé' , 'Federico Valverde')
+Como_Players = Players( 'Jean Butez' , 'Jacobo Ramón' , 'Nico Paz' , 'Tasos Douvikas' ,  'Lucas Da Cunha')
+Barcelona_Players = Players( 'Joan García' , 'Pau Cubarsí' , 'Pedri' , 'Lamine Yamal' , 'Raphinha')
+AstonVila_Players = Players('Zion Suzuki' , 'Victor Lindelöf' , 'Boubacar Kamara' , 'Nicolas Jackson' , 'John McGinn')
+ManCity_Players = Players('Gianluigi Donnarumma' , 'Joško Gvardiol' , 'Phil Foden' , 'Erling Haaland' , 'Rúben Dias')
+Liverpool_Players = Players( 'Alisson Becker' , 'Ibrahima Konaté' , 'Florian Wirtz' , 'Alexander Isak' , 'Virgil van Dijk')
+ClubBrugge_Players = Players('Yann Sommer' , 'Joel Ordóñez' , 'Hugo Vetlesen' , 'Nicolò Tresoldi' , 'Hans Vanaken')
+SportingCP_Players = Players('Rui Silva' , 'Eduardo Quaresma' , 'Issa Doumbia' , 'Luis Suárez' , 'Gonçalo Inácio')
+RealBetis_Players = Players('Álvaro Vallés' , 'Natan' , 'Pablo Fornals' , 'Antony' , 'Isco')
+BorussiaDortmund_Players = Players('Gregor Kobel' , 'Nico Schlotterbeck' , 'Felix Nmecha' , 'Serhou Guirassy' , 'Emre Can')
+BayernMunich_Players = Players('Manuel Neuer' , 'Dayot Upamecano' , 'Jamal Musiala' , 'Harry Kane' , 'Joshua Kimmich')
+VfBStuttgart_Players = Players('Dennis Seimen' , 'Finn Jeltsch' , 'Angelo Stiller' , 'Ermedin Demirovic' , 'Deniz Undav' )
+InterMilan_Players = Players('Josep Martínez' , 'Alessandro Bastoni' , 'Nicolò Barella' , 'Marcus Thuram' ,'Lautaro Martínez')
+LASK_Players = Players('Lukas Jungwirth' , 'Andrés Andrade' , 'Robert Ljubičić' , 'Samuel Adeniran' , 'Sascha Horvath')
+ManUnited_Players = Players('Senne Lammens' , 'Lisandro Martínez' , 'Kobbie Mainoo' , 'Bryan Mbeumo' , 'Bruno Fernandes')
+Galatasaray_Players = Players('Uğurcan Çakır' , 'Davinson Sánchez' , 'Gabriel Sara' , 'Victor Osimhen' , 'Abdülkerim Bardakcı')
+Fenerbahce_Players = Players('Ederson' , 'Nathan Aké' , "N'Golo Kanté" , 'Mason Greenwood' , 'Mert Hakan Yandaş')
+ASRoma_Players = Players('Mile Svilar' , 'Evan Ndicka' , 'Manu Koné' , 'Donyell Malen' , 'Bryan Cristante')
+Shakhtar_Players = Players('Dmytro Riznyk' , 'Valeriy Bondar' , 'Marlon Gomes' , 'Kauã Elias' ,'Mykola Matviyenko')
+VikingFK_Players = Players('Arild Østbø' , 'Henrik Falchener' , 'Joe Bell' , 'Erik Botheim' , 'Zlatko Tripić')
+AtleticoMadrid_Players = Players('Jan Oblak' , 'Marc Pubil' , 'Pablo Barrios' , 'Julián Álvarez' , 'koke')
+PSV_Players = Players('Matěj Kovář' , 'Lutsharel Geertruida' , 'Paul Wanner' , 'Ricardo Pepi' , 'Ivan Perišić')
+Bodo_Players = Players('Nikita Haikin' , 'Fredrik Bjørkan' , 'Sondre Brunstad Fet' , 'Jens Petter Hauge' , 'Patrick Berg')
+Porto_Players = Players('Diogo Costa' , 'Jakub Kiwior' , 'Alan Varela' , 'Samu Aghehowa' , 'Jan Bednarek') #Diogo Costa is porto's captain but because he's the goalkeeper Jan bedanrek replaced him as he's a sub captain.
+Napoli_Players = Players('Vanja Milinković-Savić' , 'Alessandro Buongiorno' , 'Scott McTominay' , 'Rasmus Højlund' , 'Giovanni Di Lorenzo')
+Villarreal_Players = Players('Luiz Júnior' , 'Renato Veiga' , 'Pape Gueye' , 'Georges Mikautadze' , 'Gerard Moreno')
+AEKAthens_Players = Players('Thomas Strakosha' , 'Harold Moukoudi' , 'Lovro Majer' , 'Luka Jović' , 'Petros Mantalos')
+RBLeipzig_Players = Players('Maarten Vandevoordt' , 'Castello Lukeba' , 'Christoph Baumgartner' , 'Antonio Nusa' , 'David Raum')
+SabahFK_Players = Players('Stas Pokatilov' , 'Tymoteusz Puchacz' , 'Umarali Rakhmonaliev' ,'Veljko Simic' , 'Rahman Dashdamirov') #Same as Porto, goalkeeper is the main captain so the role moved to Rahman Dashdamirov, the sub captain.
+Feyenoord_Players = Players('Tjark Ernst' , 'Givairo Read' , 'Oussama Targhalline' , 'Anis Hadj Moussa' , 'Luciano Valente')
+RCLens_Players = Players('Robin Risser' , 'Samson Baidoo' , 'Yacine Titraoui' , 'Odsonne Édouard' , 'Florian Thauvin')
+SlaviaPrague_Players = Players('Jakub Markovic' , 'Stepan Chaloupek' , 'David Moses' , 'Danijel Sturm' , 'Lukas Provod')
+Lille_Players = Players('Berke Özer' , 'Alexsandro' , 'Nabil Bentaleb' , 'Olivier Giroud' , 'Benjamin André')
+SlovanBratislava_Players = Players('Dominik Takáč' , 'Kenan Bajric' , 'Rahim Ibrahim' , 'Suleiman Camara' , 'Andraž Šporar')
 
 # Pot 1
-RealMadrid = Team("Real Madrid ", 1, "Spain", RealMadrid_players, 95)
-ManCity = Team("Manchester City", 1, "England", ManCity_players, 94)
-BayernMunich = Team("Bayern Munich", 1, "Germany", BayernMunich_players, 93)
-Arsenal = Team("Arsenal", 1, "England", Arsenal_players, 92)
-Liverpool = Team("Liverpool", 1, "England", Liverpool_players, 92)
-Barcelona = Team("Barcelona", 1, "Spain", Barcelona_players, 91)
-PSG = Team("Paris Saint Germain", 1, "France", PSG_players, 90)
-InterMilan = Team("Inter Milan", 1, "Italy", InterMilan_players, 90)
-AtleticoMadrid = Team("Atlético de Madrid", 1, "Spain", AtleticoMadrid_players, 88)
+PSG = Team("PSG", 1, "France", PSG_Players, 95)
+BayernMunich = Team("Bayern Munich", 1, "Germany", BayernMunich_Players, 94)
+ManCity = Team("Manchester City", 1, "England", ManCity_Players, 93)
+Arsenal = Team("Arsenal", 1, "England", Arsenal_Players, 92)
+Liverpool = Team("Liverpool", 1, "England", Liverpool_Players, 92)
+RealMadrid = Team("Real Madrid", 1, "Spain", RealMadrid_Players, 91)
+Barcelona = Team("Barcelona", 1, "Spain", Barcelona_Players, 90)
+InterMilan = Team("Inter Milan", 1, "Italy", InterMilan_Players, 90)
+AtleticoMadrid = Team("Atlético de Madrid", 1, "Spain", AtleticoMadrid_Players, 88)
 
-# Pot 2 (81 - 87)
-BorussiaDortmund = Team("Borussia Dortmund", 2, "Germany", BorussiaDortmund_players, 86)
-ManUnited = Team("Manchester United", 2, "England", ManUnited_players, 85)
-AstonVila = Team("Aston Vila", 2, "England", AstonVila_players, 84)
-ASRoma = Team("AS Roma", 2, "Italy", ASRoma_players, 84)
-SportingCP = Team("Sporting CP", 2, "Portugal", SportingCP_players, 84)
-Porto = Team("Porto", 2, "Portugal", Porto_players, 83)
-PSV = Team("PSV Eindhoven", 2, "Netherlands", PSV_players, 83)
-RealBetis = Team("Real Betis", 2, "Spain", RealBetis_players, 82)
-ClubBrugge = Team("Club Brugge", 2, "Belgium", ClubBrugge_players, 81)
+# Pot 2
+BorussiaDortmund = Team("Borussia Dortmund", 2, "Germany", BorussiaDortmund_Players, 86)
+ManUnited = Team("Manchester United", 2, "England", ManUnited_Players, 85)
+AstonVila = Team("Aston Vila", 2, "England", AstonVila_Players, 84)
+ASRoma = Team("AS Roma", 2, "Italy", ASRoma_Players, 84)
+SportingCP = Team("Sporting CP", 2, "Portugal", SportingCP_Players, 84)
+Porto = Team("Porto", 2, "Portugal", Porto_Players, 83)
+PSV = Team("PSV Eindhoven", 2, "Netherlands", PSV_Players, 83)
+RealBetis = Team("Real Betis", 2, "Spain", RealBetis_Players, 82)
+ClubBrugge = Team("Club Brugge", 2, "Belgium", ClubBrugge_Players, 81)
 
 # Pot 3
-napoli = Team("SSC Napoli", 3, "Italy", Napoli_players, 84)
-RBLeipzig = Team("RB Leipzig", 3, "Germany", RBLeipzig_players, 83)
-Villarreal = Team("Villarreal", 3, "Spain", Villarreal_players, 82)
-Galatasaray = Team("Galatasaray", 3, "Turkey", Galatasaray_players, 81)
-Fenerbahce = Team("Fenerbahçe", 3, "Turkey", Fenerbahce_players, 81)
-Lille = Team("LOSC Lille", 3, "France", Lille_players, 80)
-Feyenoord = Team("Feyenoord Rotterdam", 3, "Netherlands", Feyenoord_players, 80)
-Shakhtar = Team("Shakhtar Donetsk", 3, "Ukraine", Shakhtar_players, 78)
-Bodo = Team("Bodø/Glimt", 3, "Norway", Bodo_players, 77)
+napoli = Team("SSC Napoli", 3, "Italy", Napoli_Players, 84)
+RBLeipzig = Team("RB Leipzig", 3, "Germany", RBLeipzig_Players, 83)
+Villarreal = Team("Villarreal", 3, "Spain", Villarreal_Players, 82)
+Galatasaray = Team("Galatasaray", 3, "Turkey", Galatasaray_Players, 81)
+Fenerbahce = Team("Fenerbahçe", 3, "Turkey", Fenerbahce_Players, 81)
+Lille = Team("LOSC Lille", 3, "France", Lille_Players, 80)
+Feyenoord = Team("Feyenoord Rotterdam", 3, "Netherlands", Feyenoord_Players, 80)
+Shakhtar = Team("Shakhtar Donetsk", 3, "Ukraine", Shakhtar_Players, 78)
+Bodo = Team("Bodø/Glimt", 3, "Norway", Bodo_Players, 77)
 
 # Pot 4
-VfBStuttgart = Team("VfB Stuttgart", 4, "Germany", VfBStuttgart_players, 80)
-RCLens = Team("RC Lens", 4, "France", RCLens_players, 78)
-Como = Team("Como", 4, "Italy", Como_players, 76)
-SlaviaPrague = Team("SK Slavia Prague", 4, "Czechia", SlaviaPrague_players,76)
-AEKAthens = Team("AEK Athens", 4, "Greece", AEKAthens_players, 75)
-LASK = Team("LASK", 4, "Austria", LASK_players, 74)
-SlovanBratislava = Team("Slovan Bratislava", 4, "Slovakia", SlovanBratislava_players, 73)
-VikingFK = Team("Viking FK", 4, "Norway", VikingFK_players, 72)
+VfBStuttgart = Team("VfB Stuttgart", 4, "Germany", VfBStuttgart_Players, 80)
+RCLens = Team("RC Lens", 4, "France", RCLens_Players, 78)
+Como = Team("Como", 4, "Italy", Como_Players, 76)
+SlaviaPrague = Team("SK Slavia Prague", 4, "Czechia", SlaviaPrague_Players,76)
+AEKAthens = Team("AEK Athens", 4, "Greece", AEKAthens_Players, 75)
+LASK = Team("LASK", 4, "Austria", LASK_Players, 74)
+SlovanBratislava = Team("Slovan Bratislava", 4, "Slovakia", SlovanBratislava_Players, 73)
+VikingFK = Team("Viking FK", 4, "Norway", VikingFK_Players, 72)
 SabahFK = Team("Sabah FK", 4, "Azerbaijan", SabahFK_Players, 70)
 
 all_teams = [
@@ -168,7 +170,6 @@ for team in all_teams:
     print(f"{team.name} Playing: {', '.join(opponents_names)}")
 
 def simulate_game(home_team, away_team):
-
     base_goals = 1.3
     peak = base_goals + (home_team.rating - away_team.rating )/10 + 0.5
     a_peak = base_goals + (away_team.rating - home_team.rating )/10
@@ -203,8 +204,6 @@ def simulate_game(home_team, away_team):
         home_team.points += 1
         away_team.points += 1
 
-
-
 def simulate_league_phase():
     for team in all_teams:
         for opponent, ha in team.opponents:
@@ -224,3 +223,30 @@ def standings():
             print("-" * 15 + " 9-24: Knockout Play-Offs " + "-" * 15)
     return sorted_teams
 standings()
+
+def team_scorersassiters(team , goal_count):
+    pot_scorer = [team.Players.gk, team.Players.defe, team.Players.mid, team.Players.att, team.Players.cap, 'Own Goal(By Opponent)']
+    pot_assister = [team.Players.gk, team.Players.defe, team.Players.mid, team.Players.att, team.Players.cap, 'No Assister']
+
+    for _ in range(goal_count):
+        scorer = random.choices(pot_scorer , [0.001, 5, 20, 35 , 10 , 0.3] )[0]
+        assister = random.choices(pot_assister , [0.1, 3, 25, 20 , 10 , 10] )[0]
+
+        if scorer == 'Own Goal(By Opponent)':
+            assister = 'No Assister'
+
+        if assister == scorer:
+            while True:
+                assister = random.choices(pot_assister, [0.1, 3, 25, 20, 10, 10])[0]
+                if assister != scorer:
+                    break
+
+        team.assisters[assister] = team.assisters.get(assister, 0) + 1
+        team.scorers[scorer] = team.scorers.get(scorer, 0) + 1
+
+def simulate_scorersassisters():
+    for team in all_teams:
+        team_scorersassiters(team, team.goals)
+
+simulate_scorersassisters()
+#To do: fix home/away floor to be a bit more realistic and fair e.g 0.9 != 0, 0.9 would be == 1
