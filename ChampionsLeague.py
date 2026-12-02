@@ -3,7 +3,7 @@ import numpy as np
 import math
 
 class Team:
-    def __init__(self, name , pot , country,Players=0, rating=0, opponents=None , pots_count=None , points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0 , goal_difference=0 , scorers=None , assisters=None ):
+    def __init__(self, name , pot , country,Players=0, rating=0, opponents=None , pots_count=None , points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0 , goal_difference=0 , scorers=None , assisters=None):
         self.name = name
         self.pot = pot
         self.country = country
@@ -20,8 +20,7 @@ class Team:
         self.goals_up = goals_up
         self.goal_difference = goal_difference
         self.scorers = {Players.gk : 0 , Players.defe : 0 , Players.mid : 0  , Players.att :0 , Players.cap : 0 , 'Own Goal(By Opponent)' : 0}
-        self.assisters = {Players.gk : 0 , Players.defe : 0 , Players.mid : 0  , Players.att :0 , Players.cap : 0 , 'No Assister' : 0}
-
+        self.assisters ={Players.gk : 0 , Players.defe : 0 , Players.mid : 0  , Players.att :0 , Players.cap : 0 , 'No assister' : 0}
 
 class Players:
     def __init__(self, gk , defe, mid , att , cap ):
@@ -222,7 +221,7 @@ def standings():
         elif pos == 24:
             print("-" * 15 + " 9-24: Knockout Play-Offs " + "-" * 15)
     return sorted_teams
-standings()
+table = standings()
 
 def team_scorersassiters(team , goal_count):
     pot_scorer = [team.Players.gk, team.Players.defe, team.Players.mid, team.Players.att, team.Players.cap, 'Own Goal(By Opponent)']
@@ -249,4 +248,94 @@ def simulate_scorersassisters():
         team_scorersassiters(team, team.goals)
 
 simulate_scorersassisters()
-#To do: fix home/away floor to be a bit more realistic and fair e.g 0.9 != 0, 0.9 would be == 1
+
+def playoff_draw(table):
+    pair_9_10 = table[8:10]
+    pair_23_24 = table[22:24]
+    random.shuffle(pair_23_24)
+    tie_1 = (pair_9_10[0], pair_23_24[0])
+    tie_2 = (pair_9_10[1], pair_23_24[1])
+    print(f'{tie_1[0].name} is playing  {tie_1[1].name} in the Play-Off round')
+    print(f'{tie_2[0].name} is playing  {tie_2[1].name} in the Play-Off round')
+    pair_11_12 = table[10:12]
+    pair_21_22 = table[20:22]
+    random.shuffle(pair_21_22)
+    tie_3 = (pair_11_12[0], pair_21_22[0])
+    tie_4 = (pair_11_12[1], pair_21_22[1])
+    print(f'{tie_3[0].name} is playing  {tie_3[1].name} in the Play-Off round')
+    print(f'{tie_4[0].name} is playing  {tie_4[1].name} in the Play-Off round')
+    pair_13_14 = table[12:14]
+    pair_19_20 = table[18:20]
+    random.shuffle(pair_19_20)
+    tie_5 = (pair_13_14[0], pair_19_20[0])
+    tie_6 = (pair_13_14[1], pair_19_20[1])
+    print(f'{tie_5[0].name} is playing  {tie_5[1].name} in the Play-Off round')
+    print(f'{tie_6[0].name} is playing  {tie_6[1].name} in the Play-Off round')
+    pair_15_16 = table[14:16]
+    pair_17_18 = table[16:18]
+    random.shuffle(pair_17_18)
+    tie_7 = (pair_15_16[0], pair_17_18[0])
+    tie_8 = (pair_15_16[1], pair_17_18[1])
+    print(f'{tie_7[0].name} is playing  {tie_7[1].name} in the Play-Off round')
+    print(f'{tie_8[0].name} is playing  {tie_8[1].name} in the Play-Off round')
+    return [tie_1 , tie_2 , tie_3 , tie_4 , tie_5 , tie_6 , tie_7 , tie_8 ]
+
+def simulate_knokout(home_team, away_team , is_netrual=False):
+    base_goals = 1.3
+    home_advantage = 0 if is_netrual else 0.5
+    peak = base_goals + (home_team.rating - away_team.rating) / 10 + home_advantage
+    a_peak = base_goals + (away_team.rating - home_team.rating) / 10
+
+    home_team_goals = max( 0 ,math.floor(np.random.normal(loc=peak, scale=1)))
+    away_team_goals = max(0, math.floor(np.random.normal(loc=a_peak, scale=1)))
+
+    team_scorersassiters(home_team, home_team_goals)
+    team_scorersassiters(away_team, away_team_goals)
+
+    return home_team_goals, away_team_goals
+
+def simulate_two_legs(seeded , unseeded):
+    leg1_us , leg1_s = simulate_knokout(unseeded, seeded)
+    print(f'Leg 1 score is {leg1_us} to {unseeded.name}, {leg1_s} to {seeded.name}')
+
+    leg2_s , leg2_us = simulate_knokout(seeded, unseeded)
+    print(f'Leg 2 score is {leg2_s} to {seeded.name}, {leg2_us} to {unseeded.name}')
+
+    agg_s = leg1_s + leg2_s
+    agg_us = leg1_us + leg2_us
+
+    if agg_s > agg_us:
+        print(f'The final score is {agg_s} to {seeded.name}, {agg_us} to {unseeded.name}')
+        print(f'{seeded.name} Advanced to the next round !')
+        return seeded
+    elif agg_us > agg_s:
+        print(f'The final score is {agg_s} to {seeded.name}, {agg_us} to {unseeded.name}')
+        print(f'{unseeded.name} Advanced to the next round !')
+        return unseeded
+    else:
+        et_s = max(0 , math.floor(np.random.normal(loc=(seeded.rating - unseeded.rating) / 10, scale=1)))
+        et_us = max(0 , math.floor(np.random.normal(loc=(unseeded.rating - seeded.rating) / 10, scale=1)))
+        team_scorersassiters(seeded, et_s)
+        team_scorersassiters(unseeded, et_us)
+        agg_s += et_s
+        agg_us += et_us
+
+        if agg_s > agg_us:
+            print(f'After Extra time the final rsult is {agg_s} to {seeded.name}, {agg_us} to {unseeded.name}')
+            print(f'{seeded.name} Advanced to the next round !')
+            return seeded
+        elif agg_us > agg_s:
+            print(f'After Extra time the final rsult is {agg_s} to {seeded.name}, {agg_us} to {unseeded.name}')
+            print(f'{unseeded.name} Advanced to the next round !')
+            return unseeded
+        else:
+            winner = random.choice([seeded, unseeded])
+            print(f'After penalties {winner.name} Advanced to the next round !')
+            return winner
+
+playoff_games = playoff_draw(table)
+playoff_advancers = []
+
+for seeded, unseeded in playoff_games:
+    winner = simulate_two_legs(seeded, unseeded)
+    playoff_advancers.append(winner)
