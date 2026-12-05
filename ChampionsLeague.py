@@ -1,6 +1,7 @@
 import random
 import numpy as np
 import math
+import time
 
 class Team:
     def __init__(self, name , pot , country,Players=0, rating=0, opponents=None , pots_count=None , points=0 , games=0 , wins=0 , losses=0 , draw=0,  goals=0 , goals_up=0 , goal_difference=0 , scorers=None , assisters=None):
@@ -167,6 +168,7 @@ draw_teams()
 for team in all_teams:
     opponents_names = [f"{opp.name}({ha})" for opp,ha in team.opponents]
     print(f"{team.name} Playing: {', '.join(opponents_names)}")
+    time.sleep(1)
 
 def simulate_game(home_team, away_team):
     base_goals = 1.3
@@ -181,6 +183,7 @@ def simulate_game(home_team, away_team):
     if home_floor < 0:
         home_floor = 0
     print(f"The score is {home_floor} to {home_team.name}, {away_floor} to {away_team.name}")
+    time.sleep(0.25)
     home_team.games += 1
     away_team.games += 1
     home_team.goals += home_floor
@@ -220,6 +223,7 @@ def standings():
             print("-" * 18 + " Top 8: Round of 16 " + "-" * 18)
         elif pos == 24:
             print("-" * 15 + " 9-24: Knockout Play-Offs " + "-" * 15)
+    time.sleep(6)
     return sorted_teams
 table = standings()
 
@@ -256,28 +260,36 @@ def playoff_draw(table):
     tie_1 = (pair_9_10[0], pair_23_24[0])
     tie_2 = (pair_9_10[1], pair_23_24[1])
     print(f'{tie_1[0].name} is playing  {tie_1[1].name} in the Play-Off round')
+    time.sleep(1)
     print(f'{tie_2[0].name} is playing  {tie_2[1].name} in the Play-Off round')
+    time.sleep(1)
     pair_11_12 = table[10:12]
     pair_21_22 = table[20:22]
     random.shuffle(pair_21_22)
     tie_3 = (pair_11_12[0], pair_21_22[0])
     tie_4 = (pair_11_12[1], pair_21_22[1])
     print(f'{tie_3[0].name} is playing  {tie_3[1].name} in the Play-Off round')
+    time.sleep(1)
     print(f'{tie_4[0].name} is playing  {tie_4[1].name} in the Play-Off round')
+    time.sleep(1)
     pair_13_14 = table[12:14]
     pair_19_20 = table[18:20]
     random.shuffle(pair_19_20)
     tie_5 = (pair_13_14[0], pair_19_20[0])
     tie_6 = (pair_13_14[1], pair_19_20[1])
     print(f'{tie_5[0].name} is playing  {tie_5[1].name} in the Play-Off round')
+    time.sleep(1)
     print(f'{tie_6[0].name} is playing  {tie_6[1].name} in the Play-Off round')
+    time.sleep(1)
     pair_15_16 = table[14:16]
     pair_17_18 = table[16:18]
     random.shuffle(pair_17_18)
     tie_7 = (pair_15_16[0], pair_17_18[0])
     tie_8 = (pair_15_16[1], pair_17_18[1])
     print(f'{tie_7[0].name} is playing  {tie_7[1].name} in the Play-Off round')
+    time.sleep(1)
     print(f'{tie_8[0].name} is playing  {tie_8[1].name} in the Play-Off round')
+    time.sleep(1)
     return [tie_1 , tie_2 , tie_3 , tie_4 , tie_5 , tie_6 , tie_7 , tie_8 ]
 
 def simulate_knokout(home_team, away_team , is_netrual=False):
@@ -335,7 +347,48 @@ def simulate_two_legs(seeded , unseeded):
 
 playoff_games = playoff_draw(table)
 playoff_advancers = []
-
+playoff_advancers.extend(table[0:8])
 for seeded, unseeded in playoff_games:
     winner = simulate_two_legs(seeded, unseeded)
     playoff_advancers.append(winner)
+
+
+def knokout_draw(playoff_advancers):
+    pair_1_2 = playoff_advancers[0:2]
+    pair_15_16 = playoff_advancers[14:16]
+    random.shuffle(pair_15_16)
+    tie_1 = (pair_1_2[0], pair_15_16[0])
+    tie_2 = (pair_1_2[1], pair_15_16[1])
+    print(f'{tie_1[0].name} is playing  {tie_1[1].name} in the Round Of 16')
+    print(f'{tie_2[0].name} is playing  {tie_2[1].name} in the Round Of 16')
+
+    pair_3_4 = playoff_advancers[2:4]
+    pair_13_14 = playoff_advancers[12:14]
+    random.shuffle(pair_13_14)
+    tie_3 = (pair_3_4[0], pair_13_14[0])
+    tie_4 = (pair_3_4[1], pair_13_14[1])
+    print(f'{tie_3[0].name} is playing  {tie_3[1].name} in the Round Of 16')
+    print(f'{tie_4[0].name} is playing  {tie_4[1].name} in the Round Of 16')
+
+    pair_5_6 = playoff_advancers[4:6]
+    pair_11_12 = playoff_advancers[10:12]
+    random.shuffle(pair_11_12)
+    tie_5 = (pair_5_6[0], pair_11_12[0])
+    tie_6 = (pair_5_6[1], pair_11_12[1])
+    print(f'{tie_5[0].name} is playing  {tie_5[1].name} in the Round Of 16')
+    print(f'{tie_6[0].name} is playing  {tie_6[1].name} in the Round Of 16')
+
+    pair_7_8 = playoff_advancers[6:8]
+    pair_9_10 = playoff_advancers[8:10]
+    random.shuffle(pair_9_10)
+    tie_7 = (pair_7_8[0], pair_9_10[0])
+    tie_8 = (pair_7_8[1], pair_9_10[1])
+    print(f'{tie_7[0].name} is playing  {tie_7[1].name} in the Round Of 16')
+    print(f'{tie_8[0].name} is playing  {tie_8[1].name} in the Round Of 16')
+    return [tie_1, tie_2, tie_3, tie_4, tie_5, tie_6 , tie_7, tie_8]
+
+ro16_games = knokout_draw(playoff_advancers)
+ro16_advancers = []
+for seeded, unseeded in ro16_games:
+    winner = simulate_two_legs(seeded, unseeded)
+    ro16_advancers.append(winner)
