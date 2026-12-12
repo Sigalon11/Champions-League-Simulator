@@ -5,6 +5,7 @@ import time
 from teams_data import all_teams
 from utils import header_printer , pause
 
+#Leauge Phase
 header_printer('League Phase Draw  🎰')
 def draw_teams():
 
@@ -182,9 +183,9 @@ def playoff_draw(table):
     time.sleep(1)
     return [tie_1 , tie_2 , tie_3 , tie_4 , tie_5 , tie_6 , tie_7 , tie_8 ]
 
-def simulate_knockout(home_team, away_team , is_netrual=False):
+def simulate_knockout(home_team, away_team):
     base_goals = 1.3
-    home_advantage = 0 if is_netrual else 0.5
+    home_advantage = 0.5
     peak = base_goals + (home_team.rating - away_team.rating) / 10 + home_advantage
     a_peak = base_goals + (away_team.rating - home_team.rating) / 10
 
@@ -241,6 +242,7 @@ def simulate_two_legs(seeded , unseeded):
             print(f'After penalties {winner.name} Advanced to the next round !')
             time.sleep(1)
             return winner
+#PlayOffs
 pause()
 header_printer('Play-Off Draw  🎰')
 playoff_games = playoff_draw(table)
@@ -253,8 +255,8 @@ for seeded, unseeded in playoff_games:
     winner = simulate_two_legs(seeded, unseeded)
     playoff_advancers.append(winner)
 
-
-def knockout_draw(playoff_advancers):
+#Round Of 16
+def ro16_draw(playoff_advancers):
     pair_1_2 = playoff_advancers[0:2]
     pair_15_16 = playoff_advancers[14:16]
     random.shuffle(pair_15_16)
@@ -298,7 +300,7 @@ def knockout_draw(playoff_advancers):
 
 pause()
 header_printer('Round Of 16 Draw  🎰')
-ro16_games = knockout_draw(playoff_advancers)
+ro16_games = ro16_draw(playoff_advancers)
 ro16_advancers = []
 
 pause()
@@ -307,5 +309,93 @@ for seeded, unseeded in ro16_games:
     winner = simulate_two_legs(seeded, unseeded)
     ro16_advancers.append(winner)
 
+#Quarters
+quarter_advancers = []
+pause()
+header_printer('Quarter Finals Draw & Results  📃')
+for quarter_team in range(0, len(ro16_advancers), 2):
+    team_a = ro16_advancers[quarter_team]
+    team_b = ro16_advancers[quarter_team+1]
 
+    if table.index(team_a) > table.index(team_b):
+        unseeded , seeded = team_a, team_b
+    else:
+        seeded , unseeded = team_a, team_b
 
+    print(f"{unseeded.name} Is playing {seeded.name} in the Quarter Finals")
+    time.sleep(1)
+    winner = simulate_two_legs(seeded, unseeded)
+    quarter_advancers.append(winner)
+    time.sleep(1)
+
+#Semis
+semi_advancers = []
+pause()
+header_printer('Semi Finals Draw & Results  📃')
+for semi_team in range(0, len(quarter_advancers), 2):
+    team_a = quarter_advancers[semi_team]
+    team_b = quarter_advancers[semi_team+1]
+
+    if table.index(team_a) > table.index(team_b):
+        unseeded , seeded = team_a, team_b
+    else:
+        seeded , unseeded = team_a, team_b
+
+    print(f"{unseeded.name} Is playing {seeded.name} in the Semi Finals")
+    time.sleep(1)
+    winner = simulate_two_legs(seeded, unseeded)
+    semi_advancers.append(winner)
+    time.sleep(1)
+
+#La Finale
+pause()
+header_printer('UEFA Champions League Final  🏆')
+finalist_1 = semi_advancers[0]
+finalist_2 = semi_advancers[1]
+print(f"The Final: {finalist_1.name} is playing against {finalist_2.name}")
+time.sleep(5)
+
+def final(finalist_1, finalist_2):
+    base_goals = 1.3
+    peak1 = base_goals + (finalist_1.rating - finalist_2.rating) / 10
+    peak2 = base_goals + (finalist_2.rating - finalist_1.rating) / 10
+
+    f1_team_goals = max(0, math.floor(np.random.normal(loc=peak1, scale=1)))
+    f2_team_goals = max(0, math.floor(np.random.normal(loc=peak2, scale=1)))
+
+    team_scorersassiters(finalist_1, f1_team_goals)
+    team_scorersassiters(finalist_2, f2_team_goals)
+
+    if f1_team_goals > f2_team_goals:
+        print(f"The Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+        time.sleep(3)
+        print(f"Congratulations ! {finalist_1.name} is the UEFA Champions League Winner ! 🏆")
+    elif f2_team_goals > f1_team_goals:
+        print(f"The Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+        time.sleep(3)
+        print(f"Congratulations ! {finalist_2.name} is the UEFA Champions League Winner ! 🏆")
+    else:
+        print(f"After 90 minutes the score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+        time.sleep(3)
+
+        et1 = max(0, math.floor(np.random.normal(loc=(finalist_1.rating - finalist_2.rating) / 10, scale=1)))
+        et2 = max(0, math.floor(np.random.normal(loc=(finalist_2.rating - finalist_1.rating) / 10, scale=1)))
+        team_scorersassiters(finalist_1, et1)
+        team_scorersassiters(finalist_2, et2)
+        f1_team_goals += et1
+        f2_team_goals += et2
+
+        if et1 > et2:
+            print(f"After extra time the Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+            print(f"Congratulations ! {finalist_1.name} is the UEFA Champions League Winner ! 🏆")
+        elif et2 > et1:
+            print(f"After extra time the Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+            print(f"Congratulations ! {finalist_2.name} is the UEFA Champions League Winner ! 🏆")
+        else:
+            print(f"After extra time the score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+            time.sleep(3)
+
+            winner = random.choice([finalist_1, finalist_2])
+            print(f"After penalties {winner.name} is the UEFA Champions League Winner ! 🏆")
+            time.sleep(1)
+final(finalist_1, finalist_2)
