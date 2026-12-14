@@ -3,30 +3,31 @@ import numpy as np
 import math
 import time
 from teams_data import all_teams
-from utils import header_printer , pause
+from utils import header_printer, pause
 
-#Leauge Phase
+# League Phase
 header_printer('League Phase Draw  🎰')
-def draw_teams():
 
+
+def draw_teams():
     while True:
         for team in all_teams:
             team.opponents = []
-            team.pots_count = {1:{'home': 0 ,'away' : 0 , 'total' : 0} ,
-                               2:{'home' : 0 , 'away' : 0 , 'total' : 0} ,
-                               3:{'home' : 0 , 'away' : 0 , 'total' : 0} ,
-                               4:{'home' : 0 , 'away' : 0 , 'total' : 0 }}
-        stuck =False
+            team.pots_count = {1: {'home': 0, 'away': 0, 'total': 0},
+                               2: {'home': 0, 'away': 0, 'total': 0},
+                               3: {'home': 0, 'away': 0, 'total': 0},
+                               4: {'home': 0, 'away': 0, 'total': 0}}
+        stuck = False
 
         for chosen in all_teams:
-            attempts=0
+            attempts = 0
             while len(chosen.opponents) < 8:
                 attempts += 1
                 if attempts > 500:
                     stuck = True
                     break
                 rival = random.choice(all_teams)
-                HA = random.choice(['home' , 'away'])
+                HA = random.choice(['home', 'away'])
                 rival_HA = 'home' if HA == 'away' else 'away'
                 if any(opp == rival for opp, _ in chosen.opponents):
                     continue
@@ -34,25 +35,27 @@ def draw_teams():
                     continue
                 elif chosen.country == rival.country:
                     continue
-                elif chosen.pots_count[rival.pot]['total'] == 2 or rival.pots_count[chosen.pot]['total'] ==2:
+                elif chosen.pots_count[rival.pot]['total'] == 2 or rival.pots_count[chosen.pot]['total'] == 2:
                     continue
-                elif chosen.pots_count[rival.pot][HA] == 1 or  rival.pots_count[chosen.pot][rival_HA] ==1:
+                elif chosen.pots_count[rival.pot][HA] == 1 or rival.pots_count[chosen.pot][rival_HA] == 1:
                     continue
                 else:
                     chosen.pots_count[rival.pot]['total'] += 1
                     rival.pots_count[chosen.pot]['total'] += 1
                     chosen.pots_count[rival.pot][HA] += 1
                     rival.pots_count[chosen.pot][rival_HA] += 1
-                    chosen.opponents.append((rival , HA))
-                    rival.opponents.append((chosen , rival_HA))
+                    chosen.opponents.append((rival, HA))
+                    rival.opponents.append((chosen, rival_HA))
             if stuck:
                 break
         if not stuck:
             break
+
+
 draw_teams()
 for team in all_teams:
-    home_opp = [opp.name for  opp,ha in team.opponents if ha == 'home']
-    away_opp= [opp.name for  opp,ha in team.opponents if ha == 'away']
+    home_opp = [opp.name for opp, ha in team.opponents if ha == 'home']
+    away_opp = [opp.name for opp, ha in team.opponents if ha == 'away']
     print(f"{team.name}:")
     print(f"     Home: {', '.join(home_opp)}")
     print(f"     Away: {', '.join(away_opp)}")
@@ -60,11 +63,13 @@ for team in all_teams:
 
 pause()
 header_printer('League Phase Games Results !  🗓️')
+
+
 def simulate_game(home_team, away_team):
     base_goals = 1.3
-    peak = base_goals + (home_team.rating - away_team.rating )/10 + 0.5
-    a_peak = base_goals + (away_team.rating - home_team.rating )/10
-    home_team_goals = np.random.normal(loc=peak , scale=1)
+    peak = base_goals + (home_team.rating - away_team.rating) / 10 + 0.5
+    a_peak = base_goals + (away_team.rating - home_team.rating) / 10
+    home_team_goals = np.random.normal(loc=peak, scale=1)
     away_team_goals = np.random.normal(loc=a_peak, scale=1)
     home_floor = math.floor(home_team_goals)
     away_floor = math.floor(away_team_goals)
@@ -96,35 +101,44 @@ def simulate_game(home_team, away_team):
         home_team.points += 1
         away_team.points += 1
 
+
 def simulate_league_phase():
     for team in all_teams:
         for opponent, ha in team.opponents:
             if ha == 'home':
                 simulate_game(team, opponent)
+
+
 simulate_league_phase()
 
 pause()
 header_printer('League Phase Table  📊')
+
+
 def standings():
-    sorted_teams = sorted(all_teams, key=lambda t: (t.points , t.goal_difference , t.goals) , reverse=True)
+    sorted_teams = sorted(all_teams, key=lambda t: (t.points, t.goal_difference, t.goals), reverse=True)
     print(f"{'POS':<4} {'TEAM':<20} {'P':<3} {'W':<3} {'D':<3} {'L':<3} {'GF':<3} {'GA':<3} {'GD':<3} {'PTS':<3}")
     print('-' * 57)
-    for pos , t in enumerate(sorted_teams , start=1):
-        print(f"{pos:<4} {t.name:<20} {t.games:<3} {t.wins:<3} {t.draw:<3} {t.losses:<3} {t.goals:<3} {t.goals_up:<3} {t.goal_difference:<3} {t.points:<3}")
+    for pos, t in enumerate(sorted_teams, start=1):
+        print(
+            f"{pos:<4} {t.name:<20} {t.games:<3} {t.wins:<3} {t.draw:<3} {t.losses:<3} {t.goals:<3} {t.goals_up:<3} {t.goal_difference:<3} {t.points:<3}")
         if pos == 8:
             print("-" * 18 + " Top 8: Round of 16 " + "-" * 18)
         elif pos == 24:
             print("-" * 15 + " 9-24: Knockout Play-Offs " + "-" * 15)
     return sorted_teams
+
+
 table = standings()
 
-def team_scorersassiters(team , goal_count):
+
+def team_scorersassiters(team, goal_count):
     pot_scorer = [team.Players.gk, team.Players.defe, team.Players.mid, team.Players.att, team.Players.cap, 'Own Goal(By Opponent)']
     pot_assister = [team.Players.gk, team.Players.defe, team.Players.mid, team.Players.att, team.Players.cap, 'No Assister']
 
     for _ in range(goal_count):
-        scorer = random.choices(pot_scorer , [0.001, 5, 20, 35 , 10 , 0.3] )[0]
-        assister = random.choices(pot_assister , [0.1, 3, 25, 20 , 10 , 10] )[0]
+        scorer = random.choices(pot_scorer, [0.001, 5, 20, 35, 10, 0.3])[0]
+        assister = random.choices(pot_assister, [0.1, 3, 25, 20, 10, 10])[0]
 
         if scorer == 'Own Goal(By Opponent)':
             assister = 'No Assister'
@@ -138,11 +152,14 @@ def team_scorersassiters(team , goal_count):
         team.assisters[assister] = team.assisters.get(assister, 0) + 1
         team.scorers[scorer] = team.scorers.get(scorer, 0) + 1
 
+
 def simulate_scorersassisters():
     for team in all_teams:
         team_scorersassiters(team, team.goals)
 
+
 simulate_scorersassisters()
+
 
 def playoff_draw(table):
     pair_9_10 = table[8:10]
@@ -181,7 +198,8 @@ def playoff_draw(table):
     time.sleep(1)
     print(f'{tie_8[0].name} is playing  {tie_8[1].name} in the Play-Off round')
     time.sleep(1)
-    return [tie_1 , tie_2 , tie_3 , tie_4 , tie_5 , tie_6 , tie_7 , tie_8 ]
+    return [tie_1, tie_2, tie_3, tie_4, tie_5, tie_6, tie_7, tie_8]
+
 
 def simulate_knockout(home_team, away_team):
     base_goals = 1.3
@@ -189,7 +207,7 @@ def simulate_knockout(home_team, away_team):
     peak = base_goals + (home_team.rating - away_team.rating) / 10 + home_advantage
     a_peak = base_goals + (away_team.rating - home_team.rating) / 10
 
-    home_team_goals = max( 0 ,math.floor(np.random.normal(loc=peak, scale=1)))
+    home_team_goals = max(0, math.floor(np.random.normal(loc=peak, scale=1)))
     away_team_goals = max(0, math.floor(np.random.normal(loc=a_peak, scale=1)))
 
     team_scorersassiters(home_team, home_team_goals)
@@ -197,12 +215,13 @@ def simulate_knockout(home_team, away_team):
 
     return home_team_goals, away_team_goals
 
-def simulate_two_legs(seeded , unseeded):
-    leg1_us , leg1_s = simulate_knockout(unseeded, seeded)
+
+def simulate_two_legs(seeded, unseeded):
+    leg1_us, leg1_s = simulate_knockout(unseeded, seeded)
     print(f'Leg 1 score is {leg1_us} to {unseeded.name}, {leg1_s} to {seeded.name}')
     time.sleep(1)
 
-    leg2_s , leg2_us = simulate_knockout(seeded, unseeded)
+    leg2_s, leg2_us = simulate_knockout(seeded, unseeded)
     print(f'Leg 2 score is {leg2_s} to {seeded.name}, {leg2_us} to {unseeded.name}')
     time.sleep(1)
 
@@ -220,8 +239,8 @@ def simulate_two_legs(seeded , unseeded):
         time.sleep(1)
         return unseeded
     else:
-        et_s = max(0 , math.floor(np.random.normal(loc=(seeded.rating - unseeded.rating) / 10, scale=1)))
-        et_us = max(0 , math.floor(np.random.normal(loc=(unseeded.rating - seeded.rating) / 10, scale=1)))
+        et_s = max(0, math.floor(np.random.normal(loc=(seeded.rating - unseeded.rating) / 10, scale=1)))
+        et_us = max(0, math.floor(np.random.normal(loc=(unseeded.rating - seeded.rating) / 10, scale=1)))
         team_scorersassiters(seeded, et_s)
         team_scorersassiters(unseeded, et_us)
         agg_s += et_s
@@ -242,7 +261,9 @@ def simulate_two_legs(seeded , unseeded):
             print(f'After penalties {winner.name} Advanced to the next round !')
             time.sleep(1)
             return winner
-#PlayOffs
+
+
+# PlayOffs
 pause()
 header_printer('Play-Off Draw  🎰')
 playoff_games = playoff_draw(table)
@@ -255,7 +276,8 @@ for seeded, unseeded in playoff_games:
     winner = simulate_two_legs(seeded, unseeded)
     playoff_advancers.append(winner)
 
-#Round Of 16
+
+# Round Of 16
 def ro16_draw(playoff_advancers):
     pair_1_2 = playoff_advancers[0:2]
     pair_15_16 = playoff_advancers[14:16]
@@ -296,7 +318,8 @@ def ro16_draw(playoff_advancers):
     time.sleep(1)
     print(f'{tie_8[0].name} is playing  {tie_8[1].name} in the Round Of 16')
     time.sleep(1)
-    return [tie_1, tie_2, tie_3, tie_4, tie_5, tie_6 , tie_7, tie_8]
+    return [tie_1, tie_2, tie_3, tie_4, tie_5, tie_6, tie_7, tie_8]
+
 
 pause()
 header_printer('Round Of 16 Draw  🎰')
@@ -304,23 +327,23 @@ ro16_games = ro16_draw(playoff_advancers)
 ro16_advancers = []
 
 pause()
-header_printer('Round Of 16 Games Results !  🗓️' )
+header_printer('Round Of 16 Games Results !  🗓️')
 for seeded, unseeded in ro16_games:
     winner = simulate_two_legs(seeded, unseeded)
     ro16_advancers.append(winner)
 
-#Quarters
+# Quarters
 quarter_advancers = []
 pause()
 header_printer('Quarter Finals Draw & Results  📃')
 for quarter_team in range(0, len(ro16_advancers), 2):
     team_a = ro16_advancers[quarter_team]
-    team_b = ro16_advancers[quarter_team+1]
+    team_b = ro16_advancers[quarter_team + 1]
 
     if table.index(team_a) > table.index(team_b):
-        unseeded , seeded = team_a, team_b
+        unseeded, seeded = team_a, team_b
     else:
-        seeded , unseeded = team_a, team_b
+        seeded, unseeded = team_a, team_b
 
     print(f"{unseeded.name} Is playing {seeded.name} in the Quarter Finals")
     time.sleep(1)
@@ -328,18 +351,18 @@ for quarter_team in range(0, len(ro16_advancers), 2):
     quarter_advancers.append(winner)
     time.sleep(1)
 
-#Semis
+# Semis
 semi_advancers = []
 pause()
 header_printer('Semi Finals Draw & Results  📃')
 for semi_team in range(0, len(quarter_advancers), 2):
     team_a = quarter_advancers[semi_team]
-    team_b = quarter_advancers[semi_team+1]
+    team_b = quarter_advancers[semi_team + 1]
 
     if table.index(team_a) > table.index(team_b):
-        unseeded , seeded = team_a, team_b
+        unseeded, seeded = team_a, team_b
     else:
-        seeded , unseeded = team_a, team_b
+        seeded, unseeded = team_a, team_b
 
     print(f"{unseeded.name} Is playing {seeded.name} in the Semi Finals")
     time.sleep(1)
@@ -347,13 +370,14 @@ for semi_team in range(0, len(quarter_advancers), 2):
     semi_advancers.append(winner)
     time.sleep(1)
 
-#La Finale
+# La Finale
 pause()
 header_printer('UEFA Champions League Final  🏆')
 finalist_1 = semi_advancers[0]
 finalist_2 = semi_advancers[1]
 print(f"The Final: {finalist_1.name} is playing against {finalist_2.name}")
 time.sleep(5)
+
 
 def final(finalist_1, finalist_2):
     base_goals = 1.3
@@ -370,12 +394,15 @@ def final(finalist_1, finalist_2):
         print(f"The Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
         time.sleep(3)
         print(f"Congratulations ! {finalist_1.name} is the UEFA Champions League Winner ! 🏆")
+        time.sleep(1)
     elif f2_team_goals > f1_team_goals:
         print(f"The Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
         time.sleep(3)
         print(f"Congratulations ! {finalist_2.name} is the UEFA Champions League Winner ! 🏆")
+        time.sleep(1)
     else:
-        print(f"After 90 minutes the score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+        print(
+            f"After 90 minutes the score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
         time.sleep(3)
 
         et1 = max(0, math.floor(np.random.normal(loc=(finalist_1.rating - finalist_2.rating) / 10, scale=1)))
@@ -386,16 +413,56 @@ def final(finalist_1, finalist_2):
         f2_team_goals += et2
 
         if et1 > et2:
-            print(f"After extra time the Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+            print(
+                f"After extra time the Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+            time.sleep(3)
             print(f"Congratulations ! {finalist_1.name} is the UEFA Champions League Winner ! 🏆")
+            time.sleep(1)
         elif et2 > et1:
-            print(f"After extra time the Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+            print(
+                f"After extra time the Final score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+            time.sleep(3)
             print(f"Congratulations ! {finalist_2.name} is the UEFA Champions League Winner ! 🏆")
+            time.sleep(1)
         else:
-            print(f"After extra time the score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
+            print(
+                f"After extra time the score is {f1_team_goals} to {finalist_1.name}, {f2_team_goals} to {finalist_2.name}")
             time.sleep(3)
 
             winner = random.choice([finalist_1, finalist_2])
             print(f"After penalties {winner.name} is the UEFA Champions League Winner ! 🏆")
             time.sleep(1)
+
+
 final(finalist_1, finalist_2)
+
+# Awards
+pause()
+header_printer('End of the season awards: Golden Boot  ⚽️')
+
+all_scorers = []
+for team in all_teams:
+    for player, goals in team.scorers.items():
+        if player != 'Own Goal(By Opponent)':
+            all_scorers.append((player, goals, team.name))
+top_scorers = sorted(all_scorers, key=lambda t: t[1], reverse=True)[:10]
+
+print(f"{'POS':<4} {'PLAYER':<20} {'GOALS':<10} {'TEAM':<4}")
+print('-' * 50)
+for pos, (player, goals, team_name) in enumerate(top_scorers, start=1):
+    print(f"{pos:<4} {player:<20} {goals:<10} {team_name:<4}")
+
+pause()
+header_printer('End of the season awards: Assister Award  🏅')
+
+all_assisters = []
+for team in all_teams:
+    for player, assists in team.assisters.items():
+        if player != 'No Assister':
+            all_assisters.append((player, assists, team.name))
+top_assisters = sorted(all_assisters, key=lambda t: t[1], reverse=True)[:10]
+
+print(f"{'POS':<4} {'PLAYER':<20} {'ASSISTS':<10} {'TEAM':<4}")
+print('-' * 50)
+for pos, (player, assists, team_name) in enumerate(top_assisters, start=1):
+    print(f"{pos:<4} {player:<20} {assists:<10} {team_name:<4}")
