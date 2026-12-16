@@ -1,5 +1,5 @@
 class Team:
-    def __init__(self, name, pot, country, Players=None, rating=0, opponents=None, pots_count=None, points=0, games=0, wins=0, losses=0, draw=0, goals=0, goals_up=0, goal_difference=0, scorers=None, assisters=None):
+    def __init__(self, name, pot, country, Players, rating=0):
         self.name = name
         self.pot = pot
         self.country = country
@@ -7,16 +7,17 @@ class Team:
         self.rating = rating
         self.opponents = []
         self.pots_count = {1: 0, 2: 0, 3: 0, 4: 0}
-        self.points = points
-        self.games = games
-        self.wins = wins
-        self.losses = losses
-        self.draw = draw
-        self.goals = goals
-        self.goals_up = goals_up
-        self.goal_difference = goal_difference
         self.scorers = {Players.gk: 0, Players.defe: 0, Players.mid: 0, Players.att: 0, Players.cap: 0, 'Own Goal(By Opponent)': 0}
         self.assisters = {Players.gk: 0, Players.defe: 0, Players.mid: 0, Players.att: 0, Players.cap: 0, 'No Assister': 0}
+        self.points = 0
+        self.games = 0
+        self.wins = 0
+        self.losses = 0
+        self.draw = 0
+        self.goals = 0
+        self.goals_up = 0
+        self.goal_difference = 0
+
 
 
 class Players:
